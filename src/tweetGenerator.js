@@ -1,76 +1,40 @@
-import axios from 'axios';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 /**
- * Generates tweet content using Perplexity API
+ * Generates tweet content using Google Gemini API
  */
 export class TweetGenerator {
   constructor(apiKey) {
-    this.apiKey = apiKey;
-    this.apiUrl = 'https://api.perplexity.ai/chat/completions';
+    this.genAI = new GoogleGenerativeAI(apiKey);
+    this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
   }
 
   /**
-   * Generate a tweet using Perplexity API
+   * Generate a tweet using Gemini API
    * @param {string} topic - The topic for the tweet
    * @returns {Promise<string>} Generated tweet text
    */
-  async generateTweet(topic = 'Green building materials, sustainability, urban heat islands, eco-friendly architecture, construction, climate change, renewable energy, smart cities, environmental impact, green technology, urban planning, energy efficiency, sustainable development, green infrastructure, eco-conscious design, carbon footprint reduction, green roofs, sustainable urbanism, environmental conservation, green construction practices, cooling technologies, sustainability') {
-    // Try multiple model names based on Perplexity's current API (Nov 2025)
-    const models = [
-      'sonar'
-    ];
+  async generateTweet(topic = 'How to identify and target high-value customer segments, designing repeatable sales and business development channels, strategies for startup traction in competitive markets, the role of founder-led sales in early-stage startups, best practices for building scalable growth systems, value-based pricing models for startups and SMEs, how to set pricing tiers that drive conversion and upsell, the impact of pricing psychology on customer behavior, benchmarking pricing against competitors effectively, common pricing mistakes startups must avoid, essential leadership skills for startup founders and CEOs, transitioning from founder to strategic leader, building emotional resilience as a startup leader, effective communication techniques for startup leadership, delegation and scaling leadership as the team grows, building strategic partnerships to accelerate growth, how to identify and approach high-value partners, creating win-win revenue-sharing models, partner enablement and relationship management best practices, using collaboration to expand distribution channels, the future of startup ecosystems post-2025, impact of AI and automation on business development, emerging SaaS pricing strategies in 2025, role of diversity and inclusion in startup leadership, economic outlook and its effect on startup funding and growth, quotes from top business development experts, lessons learned from successful startup founders, tips for overcoming startup growth challenges, how leadership coaching transformed real startups, encouraging entrepreneurial mindset and innovation.') {
+    try {
+      const prompt = `You are a seasoned professional VC and CEO. Keep tweets under 280 characters. Make them interesting, factual, trendy, gen z language and engaging. Do not include hashtags unless specifically requested and do not repeat any two tweets.
 
-    for (const model of models) {
-      try {
-        const response = await axios.post(
-          this.apiUrl,
-          {
-            model: model,
-            messages: [
-              {
-                role: 'system',
-                content: 'You are a chopped, smart and really intelligent AI founder who is creating something of his own. You have experience in finance and internation banking as well. You create tweets that are very engaging, informative and trendy. You also give your opinions and view on the latest tech trends that are happening around the world, especially India and San Francisco. Keep tweets under 280 characters. Make them interesting, factual, trendy, gen z language and engaging. Do not include hashtags unless specifically requested and do not repeat any two tweets.'
-              },
-              {
-                role: 'user',
-                content: `Create a single engaging tweet about: ${topic}. Make it interesting and under 280 characters.`
-              }
-            ],
-            max_tokens: 100,
-            temperature: 0.7,
-            top_p: 0.9,
-            stream: false
-          },
-          {
-            headers: {
-              'Authorization': `Bearer ${this.apiKey}`,
-              'Content-Type': 'application/json'
-            }
-          }
-        );
+Create a single engaging tweet about: ${topic}. Make it interesting and under 280 characters.`;
 
-        const tweetText = response.data.choices[0].message.content.trim();
-        
-        // Ensure tweet is under 280 characters
-        if (tweetText.length > 280) {
-          return tweetText.substring(0, 277) + '...';
-        }
-        
-        console.log(`✅ Successfully used model: ${model}`);
-        return tweetText;
-      } catch (error) {
-        if (error.response?.data?.error?.type === 'invalid_model') {
-          console.log(`❌ Model ${model} not available, trying next...`);
-          continue; // Try next model
-        }
-        // If it's a different error, throw it
-        console.error('Error generating tweet with Perplexity:', error.response?.data || error.message);
-        throw new Error('Failed to generate tweet');
+      const result = await this.model.generateContent(prompt);
+      const response = await result.response;
+      const tweetText = response.text().trim();
+
+      // Ensure tweet is under 280 characters
+      if (tweetText.length > 280) {
+        return tweetText.substring(0, 277) + '...';
       }
+
+      console.log('✅ Successfully generated tweet with Gemini');
+      return tweetText;
+    } catch (error) {
+      console.error('Error generating tweet with Gemini:', error.message);
+      throw new Error('Failed to generate tweet');
     }
-    
-    // If all models failed
-    throw new Error('All Perplexity models failed. Please check API documentation for current model names.');
   }
 
   /**

@@ -10,7 +10,7 @@ dotenv.config();
  * Main application entry point
  */
 async function main() {
-  console.log('🤖 Twitter Bot with Perplexity API\n');
+  console.log('🤖 Twitter Bot with Gemini API\n');
 
   // Validate environment variables
   const requiredEnvVars = [
@@ -18,7 +18,7 @@ async function main() {
     'TWITTER_API_SECRET',
     'TWITTER_ACCESS_TOKEN',
     'TWITTER_ACCESS_SECRET',
-    'PERPLEXITY_API_KEY'
+    'GEMINI_API_KEY'
   ];
 
   const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
@@ -32,7 +32,7 @@ async function main() {
   }
 
   // Initialize components
-  const tweetGenerator = new TweetGenerator(process.env.PERPLEXITY_API_KEY);
+  const tweetGenerator = new TweetGenerator(process.env.GEMINI_API_KEY);
   
   const twitterClient = new TwitterClient({
     apiKey: process.env.TWITTER_API_KEY,
